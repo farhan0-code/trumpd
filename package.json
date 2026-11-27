@@ -1,0 +1,14 @@
+{
+  "name": "trumpd",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "security": "node scripts/security-check.mjs",
+    "devnet:deploy": "node scripts/deploy-devnet.mjs",
+    "devnet:e2e": "node scripts/e2e-arena.mjs && node scripts/e2e-lp.mjs",
+    "verify:contracts": "node scripts/verify-contracts.mjs",
+    "keeper": "pnpm --dir keeper run-once",
+    "sync": "pnpm --dir app sync"
+  }
+}

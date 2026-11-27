@@ -1,0 +1,20 @@
+{
+  "name": "@trumpd/keeper",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dry": "tsx src/run.ts --dry",
+    "run-once": "tsx src/run.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.6",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
+  }
+}

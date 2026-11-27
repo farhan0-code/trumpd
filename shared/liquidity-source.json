@@ -1,0 +1,22 @@
+{
+  "live": true,
+  "source": "Meteora PAXG/USDC market feed",
+  "sourceContract": "Hhe5ALUosQ6sryrq1ASDX4ee5uf27ZKGdAWPspQivCDw",
+  "programOwner": null,
+  "goldToken": "C6oFsE8nXRDThzrMEQ5SxaNFGKoyyfWDDVPw37JKvPTe",
+  "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "usdPerGold1e6": "3476610000",
+  "spotRefUsd1e6": "3524070000",
+  "goldReserve": "6351000",
+  "goldDecimals": 8,
+  "quoteReserve": "224260400",
+  "quoteDecimals": 6,
+  "reserveValueUsd1e6": "445070000",
+  "feePips": 2500,
+  "volume24hUsd": "1.19",
+  "volumeSource": "https://api.dexscreener.com/latest/dex/pairs/solana/Hhe5ALUosQ6sryrq1ASDX4ee5uf27ZKGdAWPspQivCDw",
+  "pairUrl": "https://dexscreener.com/solana/hhe5aluosq6sryrq1asdx4ee5uf27zkgdawpspqivcdw",
+  "note": "Cross-checked live PAXG/USDC market price against CoinGecko spot and published to Solana Devnet. Devnet pool uses test tUSD/tGOLD tokens.",
+  "readAt": "2026-11-25T08:35:00.208Z",
+  "mainnetSlot": "526091249"
+}

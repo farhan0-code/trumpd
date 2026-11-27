@@ -1,0 +1,17 @@
+node_modules/
+.next/
+app/.next/
+dist/
+target/
+tests-svm/target/
+data/
+scripts/.wallets/
+test-results/
+.agents/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+
+.git-rewrite/

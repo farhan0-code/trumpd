@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "auditor-skill": {
+      "source": "solanabr/auditor-skill",
+      "commit": "8ecccb4a4013d296c1798ba279c1af605f47d317",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "66530a60352f5b9a221081e7f0a4536801e09c897e9a3533e272aba24e54880f"
+    },
+    "magicblock": {
+      "source": "magicblock-labs/magicblock-dev-skill",
+      "commit": "88f6719372399622cdb0af2dda578bdd6a9fd01f",
+      "sourceType": "github",
+      "skillPath": "skill/SKILL.md",
+      "computedHash": "9a1a655a94d17ecba98b9098a758fd9b194009c9c1edcae6bc4ad75a4e8915ef"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowRight, ArrowUpRight, ChevronRight, Crown, Eye, Flag, Leaf, Play, RotateCcw, Shield, Sparkles, Swords, Trophy, Volume2, VolumeX, X, Zap, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Crown, Eye, Flag, Leaf, Play, RotateCcw, Shield, Swords, Trophy, Volume2, VolumeX, X, Zap, Maximize2, Minimize2 } from "lucide-react";
 import { cardById, decks } from "@/lib/game/catalog";
 import { attachEnergy, hit, newBattle, nextTurn, practiceDamage, swapActive, type BattleState } from "@/lib/game/simulation";
 import { enableSound, sound } from "@/lib/game/sound";
@@ -97,8 +97,8 @@ export default function BattleGame(){
     wait(battleTiming.swap,()=>{setSwapping(false);setBusy(false);locked.current=false;});
   }
   const deck=decks[tier],inBattle=phase==="battle";
-  const menu=phase==="ready"?<div className="arena-page game-fullscreen game-menu">
-    {started===false&&<StartScreen onStart={()=>{try{sessionStorage.setItem(STARTED_KEY,"1");}catch{}setStarted(true);goFullscreen();sound("rare");}}/>}
+  const menu=phase==="ready"?<div className={`arena-page game-menu ${started===false?"start-only":""}`}>
+    {started===false&&<StartScreen onStart={()=>{try{sessionStorage.setItem(STARTED_KEY,"1");}catch{}setStarted(true);sound("rare");}}/>}
     {started!==null&&<MainMenu tier={tier} onTier={(t)=>reset(t)} onBattle={()=>begin(0)} audio={audio} onAudio={()=>{setAudio(!audio);enableSound(!audio);}}/>}
   </div>:null;
   if(menu)return menu;
@@ -125,9 +125,9 @@ export default function BattleGame(){
         </BattleBoard></div>
         <div className="battle-controls"><button className="energy-button" disabled={!inBattle||busy||state.energyUsed} onClick={energy}><Energy tier={tier}/><span>{state.energyUsed?"Energy attached":"Attach Energy"}</span></button><button className="attack-button" disabled={!inBattle||busy} onClick={()=>doAttack(false)}><Swords size={17}/><span>Attack</span><b>{practiceDamage(state.player.active,false)}</b></button><button className="power-button" disabled={!inBattle||busy||state.player.active.energy<2} onClick={()=>doAttack(true)} aria-label="Power attack"><Zap size={18}/></button></div>
       </section>
-      <aside className="activity-sidebar"><div className="sidebar-label"><span>MATCH JOURNAL</span><span className="journal-dot"/></div><div className="journal-head"><span className="journal-icon"><Swords size={18}/></span><div><b>A story in every turn.</b><small>{inBattle?`Turn ${state.turn} in progress`:"Your next story starts here"}</small></div></div><div className="journal" aria-live="polite">{logs.length===0?<div className="journal-empty"><div className="journal-line"/><p>The arena is quiet.<br/>Make the first move.</p></div>:logs.slice(-7).map((l,i)=><div className={`journal-entry ${l.kind}`} key={`${logs.length}-${i}`}><i>{l.kind==="point"?<Trophy size={12}/>:l.kind==="attack"?<Swords size={12}/>:<Sparkles size={12}/>}</i><p>{l.text}</p></div>)}</div>
+      <aside className="activity-sidebar"><div className="sidebar-label"><span>MATCH JOURNAL</span><span className="journal-dot"/></div><div className="journal-head"><span className="journal-icon"><Swords size={18}/></span><div><b>A story in every turn.</b><small>{inBattle?`Turn ${state.turn} in progress`:"Your next story starts here"}</small></div></div><div className="journal" aria-live="polite">{logs.length===0?<div className="journal-empty"><div className="journal-line"/><p>The arena is quiet.<br/>Make the first move.</p></div>:logs.slice(-7).map((l,i)=><div className={`journal-entry ${l.kind}`} key={`${logs.length}-${i}`}><i>{l.kind==="point"?<Trophy size={12}/>:l.kind==="attack"?<Swords size={12}/>:<Zap size={12}/>}</i><p>{l.text}</p></div>)}</div>
         <div className="tip-card"><Leaf size={20}/><span className="eyebrow">A LITTLE STRATEGY</span><h3>Small moves.<br/>Big possibilities.</h3><p>Attach Energy to strengthen your attacks. Switch in a fresh card when your active Pokémon needs a break.</p></div>
-        <Link className="pack-promo" href="/packs"><div><Sparkles size={15}/><span>A little surprise awaits.</span><b>Explore booster packs <ArrowUpRight size={14}/></b></div><img src="/cards/pack-balanced.svg" alt="Balanced booster pack"/></Link>
+        <Link className="pack-promo" href="/packs"><div><Zap size={15}/><span>A little surprise awaits.</span><b>Explore booster packs <ArrowUpRight size={14}/></b></div><img src="/cards/pack-balanced.svg" alt="Balanced booster pack"/></Link>
         <Link href="/arena" className="chain-link">Open onchain challenges<ArrowUpRight size={13}/></Link>
       </aside>
     </div>

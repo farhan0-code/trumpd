@@ -80,9 +80,9 @@ export function DevnetBootstrap() {
         ) : state === "error" ? (
           <button className="devnet-banner-action" onClick={() => void fund()}><RefreshCw size={13} /> Retry</button>
         ) : (
-          <span className="devnet-pulse" aria-hidden />
+          <span className="devnet-spinner" aria-hidden="true" />
         )}
-        <button className="devnet-banner-close" aria-label="Dismiss funding notice" onClick={() => setDismissed(true)}><X size={14} /></button>
+        <button type="button" className="devnet-banner-close" aria-label="Dismiss funding notice" onClick={() => setDismissed(true)}><X size={14} aria-hidden="true" /></button>
       </aside>
     );
   }

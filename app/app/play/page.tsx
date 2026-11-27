@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Trophy } from "lucide-react";
 import { TxButton } from "@/components/TxButton";
 import { DELEGATION_PROGRAM_ID, baseConnection, teeConnection } from "@/lib/chain";
 import { PROGRAM_ID, TIERS, ZERO_PUBKEY, getProgram } from "@/lib/contracts";
@@ -166,7 +167,7 @@ function QuickMatch() {
             setBotCalled("");
           }, 1500);
         } else {
-          setBotErr(j.error || "Practice match is still settling; tap Try Again.");
+          setBotErr(j.error || "Practice match is still settling. Tap Try again.");
         }
         refetch();
       })
@@ -178,7 +179,7 @@ function QuickMatch() {
             setBotCalled("");
           }, 1500);
         } else {
-          setBotErr("Could not reach the practice bot.");
+          setBotErr("Could not reach the practice bot. Check your connection and try again.");
         }
       })
       .finally(() => {
@@ -242,7 +243,7 @@ function QuickMatch() {
         }
         refetch();
       })
-      .catch(() => setSettleErr("Could not reach the server."));
+      .catch(() => setSettleErr("Could not reach the settlement server. Retry below."));
   }, [inPlayKey, practice]); // eslint-disable-line
 
   async function launchPvpInTee(matchId: bigint) {
@@ -288,8 +289,12 @@ function QuickMatch() {
 
   const top = (
     <header className="qm-top">
-      <Link className="cm-btn qm-back" href="/">◀ MENU</Link>
-      <Link className="cm-square" href="/leaderboard" aria-label="Leaderboard">🏆</Link>
+      <Link className="qm-back" href="/">
+        <ArrowLeft size={16} aria-hidden="true" /> Back to arena
+      </Link>
+      <Link className="qm-back" href="/leaderboard">
+        <Trophy size={16} aria-hidden="true" /> Leaderboard
+      </Link>
     </header>
   );
 
@@ -311,8 +316,10 @@ function QuickMatch() {
       <>
         <SearchingAnim tier={tier} />
         <h2>Connect your wallet…</h2>
-        <p>Sign in with a Solana wallet to battle on Solana Devnet + MagicBlock.</p>
-        <button className="cm-btn cm-play qm-btn" onClick={openWalletModal}>CONNECT WALLET</button>
+        <p>Sign in with a Solana wallet to battle on Solana Devnet and MagicBlock.</p>
+        <button type="button" className="qm-btn" onClick={openWalletModal}>
+          Connect wallet
+        </button>
       </>
     );
   } else if (!ready) {
@@ -320,7 +327,7 @@ function QuickMatch() {
       <>
         <SearchingAnim tier={tier} />
         <h2>Loading your decks…</h2>
-        <p>Reading your wallet from Solana Devnet.</p>
+        <p>Reading your decks from Solana Devnet.</p>
       </>
     );
   } else if (!deck) {
@@ -332,13 +339,18 @@ function QuickMatch() {
     body = (
       <>
         <h2 className={`qm-result ${won ? "win" : draw ? "draw" : "lose"}`}>
-          {draw ? "DRAW" : won ? "VICTORY!" : "DEFEAT"}
+          {draw ? "Draw" : won ? "Victory" : "Defeat"}
         </h2>
-        <p>Match #{String(settled.id)} settled onchain. Your rating is now <b>{String(q.data?.myRating ?? 500)}</b>.</p>
+        <p className="tabular">
+          Match #{String(settled.id)} settled onchain. Your rating is now <b>{String(q.data?.myRating ?? 500)}</b>.
+        </p>
         <div className="qm-row">
-          <Link className="cm-btn cm-collection qm-btn" href={`/match/${settled.id}`}>DETAILS</Link>
+          <Link className="qm-btn secondary" href={`/match/${settled.id}`}>
+            Match details
+          </Link>
           <button
-            className="cm-btn cm-play qm-btn"
+            type="button"
+            className="qm-btn"
             onClick={() => {
               setWatchId(null);
               setStage("none");
@@ -350,7 +362,7 @@ function QuickMatch() {
               refetch();
             }}
           >
-            PLAY AGAIN
+            Play again
           </button>
         </div>
       </>
@@ -362,24 +374,28 @@ function QuickMatch() {
         ? "Bot joining challenge on Solana Devnet…"
         : bStatus === 1
           ? botJob.delegated
-            ? "Sealing secrets & requesting VRF inside TEE…"
+            ? "Sealing secrets and requesting VRF inside TEE…"
             : "Delegating match to MagicBlock PER TEE…"
           : bStatus === 2
             ? "Waiting for MagicBlock VRF randomness…"
             : bStatus === 3
               ? "Simulating battle rounds inside MagicBlock TEE…"
-              : "Committing battle result & settling on Solana L1…";
+              : "Committing battle result and settling on Solana L1…";
     body = (
       <>
-        <VsSlam myTier={deck.tier} theirTier={1} them="PRACTICE BOT" />
-        <h2>{bStatus === 0 ? "The bot is joining…" : "The bot is fighting…"}</h2>
-        <p>Practice match #{String(botJob.id)} is settling via MagicBlock PER TEE. The replay starts as soon as it does.</p>
-        <small>{phaseLabel}</small>
-        {!botErr && <div className="qm-spinner" aria-hidden />}
+        <VsSlam myTier={deck.tier} theirTier={1} them="Practice bot" />
+        <h2>{bStatus === 0 ? "Bot joining match…" : "Bot battle resolving…"}</h2>
+        <p>Practice match #{String(botJob.id)} is settling via MagicBlock PER TEE. Replay starts automatically.</p>
+        <small aria-live="polite">{phaseLabel}</small>
+        {!botErr && <div className="qm-spinner" aria-hidden="true" />}
         {botErr && (
           <>
-            <p className="err">{botErr}</p>
-            <button className="cm-btn cm-play qm-btn" onClick={() => callPracticeBot(botJob.id, true)}>TRY AGAIN</button>
+            <p className="err" aria-live="polite">
+              {botErr}
+            </p>
+            <button type="button" className="qm-btn" onClick={() => callPracticeBot(botJob.id, true)}>
+              Try again
+            </button>
           </>
         )}
       </>
@@ -388,20 +404,34 @@ function QuickMatch() {
     body = (
       <>
         <h2>Practice</h2>
-        <p>Your {TIERS[deck.tier]} deck #{String(deck.id)} is waiting in open challenge #{String(myOpen.id)}. Have the practice bot join and fight it right away.</p>
-        <p><small>{TIERS[deck.tier]} deck #{String(deck.id)} · challenge #{String(myOpen.id)}</small></p>
-        <button className="cm-btn cm-play qm-btn" onClick={() => callPracticeBot(myOpen.id, true)}>
-          START PRACTICE
+        <p>
+          Your {TIERS[deck.tier]} deck #{String(deck.id)} is waiting in open challenge #{String(myOpen.id)}. Launch the practice bot to resolve it now.
+        </p>
+        <p>
+          <small className="tabular">
+            {TIERS[deck.tier]} deck #{String(deck.id)} · challenge #{String(myOpen.id)}
+          </small>
+        </p>
+        <button type="button" className="qm-btn" onClick={() => callPracticeBot(myOpen.id, true)}>
+          Start practice
         </button>
       </>
     );
-  } else if (practice && deck.activeMatch > 0n && activeDeckMatch && Number(activeDeckMatch.m.status) === 0 && Number(activeDeckMatch.m.createdAt.toString()) + TTL <= now) {
+  } else if (
+    practice &&
+    deck.activeMatch > 0n &&
+    activeDeckMatch &&
+    Number(activeDeckMatch.m.status) === 0 &&
+    Number(activeDeckMatch.m.createdAt.toString()) + TTL <= now
+  ) {
     body = (
       <>
         <h2>Practice</h2>
-        <p>Your {TIERS[deck.tier]} deck #{String(deck.id)} is still attached to expired challenge #{String(activeDeckMatch.id)}. Release it to start practicing.</p>
+        <p>
+          Your {TIERS[deck.tier]} deck #{String(deck.id)} is attached to expired challenge #{String(activeDeckMatch.id)}. Release it to practice again.
+        </p>
         <TxButton
-          label="RELEASE EXPIRED DECK"
+          label="Release expired deck"
           fnName="expire_challenge"
           onConfirmed={refetch}
           build={() => buildExpireChallengeTx(pubkey!, activeDeckMatch.id)}
@@ -412,18 +442,26 @@ function QuickMatch() {
     body = (
       <>
         <h2>Practice</h2>
-        <p>Your {TIERS[deck.tier]} deck #{String(deck.id)} is active in match #{String(deck.activeMatch)}.</p>
-        <Link className="cm-btn cm-play qm-btn" href="/play">GO TO MATCH #{String(deck.activeMatch)}</Link>
+        <p>
+          Your {TIERS[deck.tier]} deck #{String(deck.id)} is active in match #{String(deck.activeMatch)}.
+        </p>
+        <Link className="qm-btn" href="/play">
+          Go to match #{String(deck.activeMatch)}
+        </Link>
       </>
     );
   } else if (practice) {
     body = (
       <>
         <h2>Practice</h2>
-        <p>Fight the practice bot onchain. It joins straight away, and the result counts on the leaderboard.</p>
-        <p><small>{TIERS[deck.tier]} deck #{String(deck.id)}</small></p>
+        <p>Challenge the practice bot onchain. It joins automatically and the settled match updates your Elo rating.</p>
+        <p>
+          <small className="tabular">
+            {TIERS[deck.tier]} deck #{String(deck.id)}
+          </small>
+        </p>
         <TxButton
-          label="START PRACTICE"
+          label="Start practice"
           fnName="create_challenge"
           onConfirmed={refetch}
           build={() => buildCreateChallengeTx(pubkey!, deck.id, new PublicKey(BOT))}
@@ -436,12 +474,16 @@ function QuickMatch() {
       <>
         <VsSlam myTier={deck.tier} them={short(vs)} />
         <h2>Battle starting…</h2>
-        <p>Both players are in. The battle resolves privately in MagicBlock PER TEE and the replay starts in a moment.</p>
+        <p>Both players are locked in. The battle resolves privately in MagicBlock PER TEE before replay begins.</p>
         {(needsFight || settleErr) && (
           <>
-            {settleErr && <p className="err">{settleErr}</p>}
-            <button className="cm-btn cm-play qm-btn" disabled={fightBusy} onClick={() => launchPvpInTee(inPlay.id)}>
-              {fightBusy ? "SIGNING…" : "FIGHT!"}
+            {settleErr && (
+              <p className="err" aria-live="polite">
+                {settleErr}
+              </p>
+            )}
+            <button type="button" className="qm-btn" disabled={fightBusy} onClick={() => launchPvpInTee(inPlay.id)}>
+              {fightBusy ? "Signing…" : "Sign to fight"}
             </button>
           </>
         )}
@@ -451,10 +493,12 @@ function QuickMatch() {
     body = (
       <>
         <VsSlam myTier={deck.tier} theirTier={Number(target.m.tierA)} them={short(pA(target))} />
-        <h2>Opponent found!</h2>
-        <p>Join their battle with your {TIERS[deck.tier]} deck #{String(myDeckId)}.</p>
+        <h2>Opponent found</h2>
+        <p>
+          Accept their challenge with your {TIERS[deck.tier]} deck #{String(myDeckId)}.
+        </p>
         <TxButton
-          label="JOIN BATTLE"
+          label="Join battle"
           fnName="accept_challenge"
           onConfirmed={refetch}
           build={() => buildAcceptChallengeTx(pubkey!, target.id, myDeckId!)}
@@ -467,18 +511,22 @@ function QuickMatch() {
       <>
         <SearchingAnim tier={deck.tier} />
         <h2>Searching for an opponent…</h2>
-        <p>Your challenge #{String(myOpen.id)} is open. The next player who taps Battle joins it. Keep this screen open.</p>
-        <small>It closes by itself in {Math.ceil(left / 60)} min if nobody joins.</small>
+        <p>Challenge #{String(myOpen.id)} is open. The next player looking for a match joins automatically.</p>
+        <small className="tabular">Expires in {Math.ceil(left / 60)} min if unmatched.</small>
       </>
     );
   } else {
     body = (
       <>
         <h2>Ready to battle</h2>
-        <p>Nobody is waiting right now. Open a challenge and the next player who taps Battle is matched with you.</p>
-        <p><small>{TIERS[deck.tier]} deck #{String(deck.id)} · stake comes from your yield escrow, or the match is Rank-only.</small></p>
+        <p>No open challenge right now. Create one and the next rival entering the lobby joins automatically.</p>
+        <p>
+          <small className="tabular">
+            {TIERS[deck.tier]} deck #{String(deck.id)} · stake comes from yield escrow, or plays rank-only.
+          </small>
+        </p>
         <TxButton
-          label="FIND OPPONENT"
+          label="Find opponent"
           fnName="create_challenge"
           onConfirmed={refetch}
           build={() => buildCreateChallengeTx(pubkey!, deck.id, PublicKey.default)}
@@ -491,11 +539,17 @@ function QuickMatch() {
     <div className="qm-screen">
       {top}
       <section className="qm-card">{body}</section>
-      <p className="qm-foot">{practice ? "Practice" : "Online"} · Solana Devnet · rating {String(q.data?.myRating ?? "…")}</p>
+      <p className="qm-foot">
+        {practice ? "Practice" : "Online"} · Solana Devnet · Rating {String(q.data?.myRating ?? "…")}
+      </p>
     </div>
   );
 }
 
 export default function PlayPage() {
-  return <Suspense><QuickMatch /></Suspense>;
+  return (
+    <Suspense>
+      <QuickMatch />
+    </Suspense>
+  );
 }

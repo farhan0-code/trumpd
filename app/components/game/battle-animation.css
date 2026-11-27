@@ -158,175 +158,34 @@
 .cm-square:nth-child(4){background:linear-gradient(180deg,#c9b3ff 0 50%,#8c6ee0 50% 100%)}
 .start-tap{font-family:"Lilita One",system-ui,sans-serif;letter-spacing:.12em;font-size:20px;text-shadow:0 2px 0 #3b1d0e}
 
-/* The rest of the app follows the game menu: dark game bar, chunky beveled buttons and nav, game font for titles. */
-.site-header{background:linear-gradient(180deg,#1b1340,#120c2c)!important;border-bottom:4px solid #3b1d0e!important;box-shadow:0 4px 0 #00000055}
-.site-header,.site-header a,.site-header button{color:#fff}
-.brand-lockup>b{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.02em;color:#ffd24a;text-shadow:2px 0 0 #3b1d0e,-2px 0 0 #3b1d0e,0 2px 0 #3b1d0e,0 -2px 0 #3b1d0e,0 4px 0 #3b1d0e}
-.arena-heading h1,.collection-page h1,.legacy-main h1{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
-.primary-button{font-family:"Lilita One",system-ui,sans-serif!important;font-weight:400!important;font-size:18px!important;letter-spacing:.04em;color:#fff!important;border:4px solid #3b1d0e!important;border-radius:14px!important;
-  background:linear-gradient(180deg,#ffd36a 0 48%,#ee8a1e 52% 100%)!important;text-shadow:2px 0 0 #3b1d0e,-2px 0 0 #3b1d0e,0 2px 0 #3b1d0e,0 -2px 0 #3b1d0e,0 3px 0 #3b1d0e;
-  box-shadow:0 5px 0 #3b1d0e,0 9px 14px #0004,inset 0 3px 0 #ffffff70!important}
-.primary-button:active{transform:translateY(3px);box-shadow:0 2px 0 #3b1d0e!important}
-.subtle-button{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.03em;color:#5a2e12!important;border:3px solid #3b1d0e!important;border-radius:12px!important;
-  background:linear-gradient(180deg,#f6e2b6 0 50%,#ddbf86 50% 100%)!important;box-shadow:0 4px 0 #3b1d0e,inset 0 2px 0 #fff9}
-.mobile-nav{background:linear-gradient(180deg,#1b1340,#120c2c)!important;border-top:4px solid #3b1d0e!important;gap:6px;padding-left:8px!important;padding-right:8px!important}
-.mobile-nav a{flex:1;margin:0 2px;border-radius:12px;color:#5a2e12!important;font-family:"Lilita One",system-ui,sans-serif;letter-spacing:.03em;
-  background:linear-gradient(180deg,#f6e2b6 0 50%,#ddbf86 50% 100%);border:3px solid #3b1d0e;box-shadow:0 3px 0 #3b1d0e;padding:2px 0}
-.mobile-nav a.active{background:linear-gradient(180deg,#ffd36a 0 50%,#ee8a1e 50% 100%);color:#fff!important;text-shadow:0 2px 0 #3b1d0e}
-
-/* Title screen: the Trumpd banner, full screen. */
-.start-banner-screen{background:#120c2c}
+/* Scoped fullscreen/battle visual overrides only; rest of the app uses styles/game-ui.css */
+.game-menu.start-only{position:fixed;inset:0;z-index:300;overflow:hidden}
+.start-banner-screen{background:#090a22}
 .start-banner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
-.start-banner-screen .start-tap{position:absolute;bottom:calc(8vh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);margin:0;background:#1b1340cc;border:3px solid #3b1d0e;box-shadow:0 5px 0 #3b1d0e}
-@keyframes start-pulse{50%{opacity:.55}}
+.start-banner-screen .start-tap{position:absolute;bottom:calc(8vh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);margin:0;background:#17211ce6;color:#f4f1e6;border:1px solid #d9ff52;border-radius:999px;padding:12px 24px;font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:none}
 
-/* Every other page: battlefield behind, parchment panels and pop-ups, chunky buttons, light text on the sky. */
-body{background:#090a22 url(/arena/night-battle.svg) center/cover fixed!important}
-.legacy-main,.collection-page,.pack-room,.game-main{color:#f3eaff}
-.arena-heading h1,.arena-heading p,.collection-page h1,.collection-page>section p,.legacy-main>h1,.legacy-main>h2,.legacy-main>p{color:#fff6e6}
-.arena-heading h1 span,.collection-page h1 span{color:#ffcf8a}
-.eyebrow{color:#ffcf8a!important}
-.vault-subnav{border-color:#ffffff26!important}.vault-subnav a{color:#d9c8f0!important}.vault-subnav a.active,.vault-subnav a[aria-current]{color:#ffd24a!important}
-.card,.confirmation,.collection-stats{background:linear-gradient(180deg,#fdf3da,#f2ddb2)!important;border:4px solid #3b1d0e!important;border-radius:18px!important;color:#3b1d0e!important;
-  box-shadow:0 6px 0 #3b1d0e,0 14px 26px #0007!important}
-.card *,.confirmation *,.collection-stats *{border-color:#3b1d0e33}
-.card h2,.card h3,.confirmation h2{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.02em;color:#3b1d0e}
-.card p,.card small,.confirmation p,.collection-stats span,.collection-stats p{color:#6b4423!important}
-.card.warn{background:linear-gradient(180deg,#ffe2cf,#f6c3a2)!important}
-.modal-backdrop{background:#0a0620b3!important;z-index:500!important}
-.confirmation .subtle-button{text-shadow:none!important}
-.wallet-choice{justify-content:flex-start!important;gap:12px!important;padding:12px 16px!important}
-.wallet-dialog-links{margin-top:14px;display:flex;justify-content:center}
-.wallet-dialog-links a{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#6b4423;text-decoration:underline}
-.legacy-main button:not(.primary-button):not(.subtle-button):not(.round-button):not(.text-button):not(.ghost),.confirmation button:not(.round-button):not(.dismiss){
-  font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.03em;color:#fff;border:3px solid #3b1d0e;border-radius:12px;cursor:pointer;
-  background:linear-gradient(180deg,#ffd36a 0 48%,#ee8a1e 52% 100%);text-shadow:0 2px 0 #3b1d0e;box-shadow:0 4px 0 #3b1d0e,inset 0 2px 0 #fff7}
-.legacy-main button:disabled,.confirmation button:disabled{filter:grayscale(.6) brightness(.85);cursor:not-allowed}
-.legacy-main input,.legacy-main select,.card input,.card select{background:#fffaf0;border:3px solid #3b1d0e;border-radius:10px;color:#3b1d0e}
-.collection-card b,.collection-card small,.collection-card span,.collection-subbar,.collection-tabs button{color:#f3eaff}
-.collection-tabs button.selected{color:#ffd24a!important;border-color:#ffd24a!important}
-.site-footer{background:transparent!important;color:#d9c8f0}
-
-/* Every page is a game screen like the home menu: no site header or nav, a chunky "MENU" back button, the battlefield behind. */
-html,body,.game-main,.legacy-main,.collection-page,.pack-room{background-color:transparent!important}
-.mobile-nav,.desktop-nav,.network-label,.site-footer,.local-badge{display:none!important}
-.site-header{position:sticky;top:0;z-index:50;height:64px!important;background:linear-gradient(180deg,#0b0820ee,#0b082000)!important;border:0!important;box-shadow:none!important;padding:0 14px!important}
-.brand-lockup{height:46px;padding:0 16px 0 12px;border-radius:14px;border:4px solid #3b1d0e;background:linear-gradient(180deg,#ffd36a 0 48%,#ee8a1e 52% 100%);box-shadow:0 5px 0 #3b1d0e,inset 0 2px 0 #fff8;text-decoration:none}
-.brand-lockup .brand-icon,.brand-lockup>b{display:none!important}
-.brand-lockup::before{content:"◀ MENU";font-family:"Lilita One",system-ui,sans-serif;font-size:20px;letter-spacing:.04em;color:#fff;text-shadow:2px 0 0 #3b1d0e,-2px 0 0 #3b1d0e,0 2px 0 #3b1d0e,0 -2px 0 #3b1d0e,0 3px 0 #3b1d0e}
-.wallet-button{width:46px;height:46px;border-radius:14px!important;border:4px solid #3b1d0e!important;background:linear-gradient(180deg,#c9b3ff 0 50%,#8c6ee0 50% 100%)!important;color:#fff!important;box-shadow:0 5px 0 #3b1d0e!important}
-.game-main,.legacy-main{padding-bottom:30px!important}
-.collection-tabs button,.pack-type-tabs button{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;letter-spacing:.03em;border:3px solid #3b1d0e!important;border-radius:12px!important;background:linear-gradient(180deg,#f6e2b6 0 50%,#ddbf86 50% 100%)!important;color:#5a2e12!important;box-shadow:0 3px 0 #3b1d0e;padding:6px 12px!important;margin:0 4px 6px 0}
-.collection-tabs button.selected,.pack-type-tabs button.selected{background:linear-gradient(180deg,#ffd36a 0 50%,#ee8a1e 50% 100%)!important;color:#fff!important;text-shadow:0 2px 0 #3b1d0e}
-.collection-tabs{border:0!important;flex-wrap:wrap}
-.card-search{background:#fffaf0!important;border:3px solid #3b1d0e!important;border-radius:12px!important}
-.card-search input{color:#3b1d0e}
-.collection-stats b,.collection-stats strong{color:#3b1d0e!important;font-family:"Lilita One",system-ui,sans-serif;font-weight:400}
-.collection-subbar,.collection-subbar label{color:#e9dcff!important}
-.collection-card>div b{color:#fff6e6}.collection-card small,.collection-card>div span{color:#d9c8f0}
-.arena-heading h1,.collection-page h1{text-shadow:0 3px 0 #3b1d0e}
-.vault-subnav a{font-family:"Lilita One",system-ui,sans-serif;letter-spacing:.03em}
-.cm-logo-img{width:min(96vw,520px);height:auto;margin-top:-6px;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);filter:drop-shadow(0 8px 18px #0008)}
-/* Home menu: lift the header's wallet button (and its pop-up) above the full-screen menu, top-right. */
-body:has(.game-menu) .header-right{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:250}
-body:has(.game-menu) .modal-backdrop{z-index:260}
-/* Wallet gate: shown on every page until a wallet is connected. */
-.wallet-gate{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px;background:#090a22 url(/arena/night-battle.svg) center/cover no-repeat;font-family:"Lilita One",system-ui,sans-serif;overflow-y:auto}
-.wallet-gate-logo{width:min(94vw,520px);-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
-.wallet-gate-card{width:min(92vw,400px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px 18px 26px;border-radius:20px;background:linear-gradient(180deg,#fdf3da,#f2ddb2);border:4px solid #3b1d0e;box-shadow:0 6px 0 #3b1d0e,0 14px 26px #0007;color:#3b1d0e}
-.wallet-gate-card h2{margin:0;font-weight:400;font-size:26px;letter-spacing:.02em}
-.wallet-gate-card p{margin:0;font-family:Inter,system-ui,sans-serif;font-size:14px;color:#6b4423}
-.wallet-gate-btn{width:100%!important;height:58px!important;font-size:24px!important}
-.wallet-gate-btn:disabled{filter:grayscale(.5)}
-
-/* Online quick match and leaderboard: full-screen game screens over the battlefield. */
-.qm-screen{position:fixed;inset:0;z-index:150;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:calc(14px + env(safe-area-inset-top)) 16px 24px;background:#090a22 url(/arena/night-battle.svg) center/cover no-repeat;font-family:"Lilita One",system-ui,sans-serif;color:#fff}
-.qm-top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center}
-.qm-back{width:auto!important;height:48px!important;padding:0 18px;font-size:20px!important}
-.qm-top .cm-square{font-size:24px}
-.qm-card{width:min(94vw,440px);margin:auto 0;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:24px 18px 26px;border-radius:20px;background:linear-gradient(180deg,#fdf3da,#f2ddb2);border:4px solid #3b1d0e;box-shadow:0 6px 0 #3b1d0e,0 14px 26px #0007;color:#3b1d0e}
-.qm-card h2{margin:0;font-weight:400;font-size:30px;letter-spacing:.02em;font-family:"Lilita One",system-ui,sans-serif}
-.qm-card p,.qm-card small{margin:0;font-family:Inter,system-ui,sans-serif;font-size:14px;color:#6b4423}
-.qm-vs{font-size:20px!important;color:#3b1d0e!important}
-.qm-btn{width:100%!important}
-.qm-row{display:flex;gap:10px;width:100%}.qm-row .qm-btn{flex:1;font-size:22px}
-.qm-card .tx{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
-.qm-card .tx button{width:100%;height:64px;font-family:"Lilita One",system-ui,sans-serif;font-size:28px;letter-spacing:.04em;color:#fff;cursor:pointer;border:4px solid #3b1d0e;border-radius:16px;
-  background:linear-gradient(180deg,#ffe27a 0 48%,#f29a1d 52% 100%);text-shadow:2px 0 0 #3b1d0e,-2px 0 0 #3b1d0e,0 2px 0 #3b1d0e,0 -2px 0 #3b1d0e,0 4px 0 #3b1d0e;box-shadow:0 7px 0 #3b1d0e,inset 0 3px 0 #ffffff70}
-.qm-card .tx button:disabled{filter:grayscale(.55) brightness(.9);cursor:wait}
-.qm-card .tx a{font-family:Inter,system-ui,sans-serif;font-size:12px;color:#7a3d14}
-.qm-card .err{color:#a32424!important;font-size:12px!important}
-.qm-result{font-size:44px!important}.qm-result.win{color:#e8901a;text-shadow:0 3px 0 #3b1d0e}.qm-result.lose{color:#a32424}.qm-result.draw{color:#5a2e12}
-.qm-spinner{width:56px;height:56px;border-radius:50%;border:6px solid #3b1d0e22;border-top-color:#ee8a1e;animation:start-spin 1s linear infinite}
-.qm-foot{margin:0;font-family:Inter,system-ui,sans-serif;font-size:12px;color:#d9c8f0}
-.lb-title{margin:6px 0 0;font-weight:400;font-size:44px;letter-spacing:.04em;color:#ffd24a;text-shadow:3px 0 0 #3b1d0e,-3px 0 0 #3b1d0e,0 3px 0 #3b1d0e,0 -3px 0 #3b1d0e,0 7px 0 #3b1d0e}
-.lb-card{margin:0;align-items:stretch;text-align:left;max-height:64vh;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain}
-.lb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.lb-list li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fffaf0;border:3px solid #3b1d0e;box-shadow:0 3px 0 #3b1d0e}
-.lb-list li.me{background:linear-gradient(180deg,#ffe7a8,#f6c766)}
-.lb-rank{width:34px;text-align:center;font-size:22px}
-.lb-who{flex:1;display:flex;flex-direction:column;font-size:18px}.lb-who small{font-family:Inter,system-ui,sans-serif;font-size:12px;color:#6b4423}
-.lb-rating{font-size:24px;font-weight:400;color:#3b1d0e}
-
-/* Home menu: show the signed-in wallet (address + sign out via the wallet dialog) top-right, above the menu. */
-body:has(.game-menu) .site-header{position:fixed;inset:0 0 auto 0;z-index:240;background:transparent!important;pointer-events:none}
-body:has(.game-menu) .site-header .header-right{position:static;pointer-events:auto}
-body:has(.game-menu) .brand-lockup{display:none!important}
-body:has(.game-menu) .modal-backdrop{z-index:260}
-.wallet-button{width:auto!important;min-width:46px;padding:0 12px!important;gap:6px;font-family:"Lilita One",system-ui,sans-serif;font-size:15px;letter-spacing:.02em;text-shadow:0 2px 0 #3b1d0e}
-.wallet-button span{display:inline!important}
-/* Readability on the vault, deposit, arena, pool and withdraw pages: plain readable text on small buttons, no overflow. */
-.legacy-main{max-width:min(1000px,100vw)!important;overflow-x:hidden}
-.card{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
-.legacy-main .tx button,.legacy-main button:not(.primary-button):not(.subtle-button):not(.round-button):not(.text-button):not(.ghost){font-size:16px!important;text-shadow:0 1px 0 #3b1d0e!important;padding:10px 16px}
-.legacy-main .tx button:disabled{color:#5a2e12!important;text-shadow:none!important;opacity:.6}
-.card button.ghost,.card .ghost{background:#fffaf0!important;color:#3b1d0e!important;border:3px solid #3b1d0e!important;border-radius:12px!important;box-shadow:0 3px 0 #3b1d0e!important;font-family:Inter,system-ui,sans-serif!important;text-shadow:none!important}
-.card select{min-width:120px;padding:8px 10px}
-.card label{color:#3b1d0e}
-
-/* Online battle: searching radar, VS slam, starter pack, and the onchain battle replay. */
-.ob-search{position:relative;width:220px;height:170px;margin:0 auto}
-.ob-radar{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:3px solid #3b1d0e33;background:conic-gradient(from 0deg,#ee8a1e66,transparent 30%);animation:start-spin 1.6s linear infinite}
-.ob-ring{position:absolute;inset:0;animation:ob-orbit 6s linear infinite;transform-style:preserve-3d}
-.ob-ring img{position:absolute;left:50%;top:50%;width:54px;margin:-38px 0 0 -27px;border-radius:5px;box-shadow:0 6px 12px #0006;transform:rotate(calc(var(--i)*60deg)) translateY(-70px) rotate(calc(var(--i)*-60deg))}
+/* Online battle: searching radar, VS slam, starter pack, and the onchain battle replay */
+.ob-search{position:relative;width:200px;height:156px;margin:4px auto}
+.ob-radar{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;border:1px solid var(--line);background:conic-gradient(from 0deg,rgba(30,107,84,.22),transparent 35%);animation:start-spin 2s linear infinite}
+.ob-ring{position:absolute;inset:0;animation:ob-orbit 8s linear infinite;transform-style:preserve-3d}
+.ob-ring img{position:absolute;left:50%;top:50%;width:48px;margin:-34px 0 0 -24px;border-radius:5px;box-shadow:0 6px 12px rgba(23,33,28,.2);transform:rotate(calc(var(--i)*60deg)) translateY(-64px) rotate(calc(var(--i)*-60deg))}
 @keyframes ob-orbit{to{transform:rotate(360deg)}}
-.ob-vs{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:190px;width:100%}
-.ob-vs-card{width:110px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
-.ob-vs-card .holo-card{border-radius:4.5%/3.3%;box-shadow:0 10px 18px #0007}
-.ob-vs-card.left{animation:ob-slam-left .55s cubic-bezier(.2,1.4,.4,1) both}
-.ob-vs-card.right{animation:ob-slam-right .55s cubic-bezier(.2,1.4,.4,1) .12s both}
-@keyframes ob-slam-left{from{transform:translateX(-160px) rotate(-25deg);opacity:0}}
-@keyframes ob-slam-right{from{transform:translateX(160px) rotate(25deg);opacity:0}}
-.ob-vs-flash{font-size:46px;color:#ffd24a;text-shadow:3px 0 0 #3b1d0e,-3px 0 0 #3b1d0e,0 3px 0 #3b1d0e,0 -3px 0 #3b1d0e,0 6px 0 #3b1d0e;animation:ob-pop .5s .45s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes ob-pop{from{transform:scale(0) rotate(-20deg)}}
-.ob-pack{width:150px;margin:4px auto}
-.ob-pack img{width:100%;filter:drop-shadow(0 12px 18px #0008)}
+.ob-vs{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:180px;width:100%}
+.ob-vs-card{width:106px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink)}
+.ob-vs-card .holo-card{border-radius:4.5%/3.3%;box-shadow:0 10px 18px rgba(23,33,28,.18)}
+.ob-vs-card.left{animation:ob-slam-left .45s cubic-bezier(.23,1,.32,1) both}
+.ob-vs-card.right{animation:ob-slam-right .45s cubic-bezier(.23,1,.32,1) .08s both}
+@keyframes ob-slam-left{from{transform:translateX(-80px);opacity:0}}
+@keyframes ob-slam-right{from{transform:translateX(80px);opacity:0}}
+.ob-vs-flash{font-family:var(--display);font-size:28px;font-weight:700;color:var(--acc);padding:0 6px}
+.ob-pack{width:144px;margin:4px auto}
+.ob-pack img{width:100%;filter:drop-shadow(0 12px 18px rgba(23,33,28,.22))}
 .ob-pack.shaking img{animation:ob-shake .5s ease-in-out infinite}
-@keyframes ob-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.03)}75%{transform:rotate(6deg) scale(1.03)}}
-.ob-burst{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,#fff8 0,#ffd36a55 25%,transparent 60%);animation:ob-flash 1s ease-out both}
+@keyframes ob-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) scale(1.02)}75%{transform:rotate(5deg) scale(1.02)}}
+.ob-burst{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(217,255,82,.35),transparent 60%);animation:ob-flash .9s ease-out both}
 @keyframes ob-flash{from{opacity:1}to{opacity:0}}
-.ob-reveal-title{font-size:34px!important;color:#e8901a;text-shadow:0 3px 0 #3b1d0e}
-.ob-reveal{position:relative;height:170px;width:100%;display:flex;justify-content:center;align-items:flex-end}
-.ob-reveal-card{position:absolute;bottom:0;width:100px;transform-origin:50% 120%;transform:rotate(calc(var(--i)*14deg));animation:start-deal .8s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:calc((var(--i) + 1)*120ms);filter:drop-shadow(0 10px 16px #0008)}
+.ob-reveal-title{font-size:26px!important;color:var(--ink)}
+.ob-reveal{position:relative;height:164px;width:100%;display:flex;justify-content:center;align-items:flex-end}
+.ob-reveal-card{position:absolute;bottom:0;width:96px;transform-origin:50% 120%;transform:rotate(calc(var(--i)*14deg));animation:start-deal .6s cubic-bezier(.23,1,.32,1) both;animation-delay:calc((var(--i) + 1)*90ms);filter:drop-shadow(0 10px 16px rgba(23,33,28,.22))}
 .ob-reveal-card .holo-card{border-radius:4.5%/3.3%}
-.qm-card{position:relative;overflow:hidden}
-.ob-battle{position:fixed;inset:0;z-index:160;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));background:#090a22 url(/arena/night-battle.svg) center/cover no-repeat;font-family:"Lilita One",system-ui,sans-serif;color:#fff}
-.ob-battle-top{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;font-size:14px;letter-spacing:.06em;color:#ffcf8a}
-.ob-loading{margin:auto;font-size:20px}
-.ob-row{display:flex;gap:12px;justify-content:center;width:100%;max-width:560px}
-.ob-slot{position:relative;width:min(28vw,150px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .2s}
-.ob-slot img{width:100%;border-radius:6px;box-shadow:0 10px 18px #0008}
-.ob-row.theirs .ob-slot.attacking{animation:ob-lunge-down .38s ease-out}
-.ob-row.mine .ob-slot.attacking{animation:ob-lunge-up .38s ease-out}
-@keyframes ob-lunge-down{50%{transform:translateY(46px) scale(1.06)}}
-@keyframes ob-lunge-up{50%{transform:translateY(-46px) scale(1.06)}}
-.ob-slot.hit img{animation:ob-hit .38s ease-out}
-@keyframes ob-hit{25%{transform:translateX(-7px);filter:brightness(2) saturate(.3)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
-.ob-slot.fainted img{filter:grayscale(1) brightness(.5);transform:rotate(-6deg)}
-.ob-hp{width:100%;height:9px;border-radius:99px;background:#00000066;border:2px solid #3b1d0e;overflow:hidden}
-.ob-hp i{display:block;height:100%;background:linear-gradient(#7be38f,#39b25a);transition:width .3s}
-.ob-hp i.low{background:linear-gradient(#ff8f7a,#d9442a)}
-.ob-dmg{position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:30px;color:#fff;text-shadow:2px 0 0 #3b1d0e,-2px 0 0 #3b1d0e,0 2px 0 #3b1d0e,0 -2px 0 #3b1d0e,0 4px 0 #3b1d0e;animation:ob-float .7s ease-out both;white-space:nowrap}
-.ob-dmg.crit{color:#ffd24a;font-size:38px}
-@keyframes ob-float{from{opacity:0;transform:translate(-50%,10px) scale(.6)}30%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}to{opacity:0;transform:translate(-50%,-34px)}}
-.ob-mid{font-size:18px;letter-spacing:.2em;color:#ffcf8a;text-shadow:0 2px 0 #3b1d0e}
+@media(prefers-reduced-motion:reduce){.ob-radar,.ob-ring,.ob-pack.shaking img,.ob-vs-card.left,.ob-vs-card.right,.ob-reveal-card,.ob-burst{animation:none!important}}

@@ -105,7 +105,8 @@ export default function Stats() {
               setKey(input.trim());
             }}
           >
-            <input type="password" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Stats key" autoFocus />
+            <label htmlFor="stats-key-input" className="st-sr">Stats access key</label>
+            <input id="stats-key-input" type="password" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Enter key…" autoComplete="off" />
             <button type="submit">Open</button>
           </form>
           {err && <p className="st-err">{err}</p>}
@@ -148,8 +149,9 @@ export default function Stats() {
         </div>
       )}
       <div className="st-tools">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by IP, wallet or session" />
-        <label><input type="checkbox" checked={onlyWallet} onChange={(e) => setOnlyWallet(e.target.checked)} /> with wallet only</label>
+        <label htmlFor="stats-filter" className="st-sr">Filter sessions</label>
+        <input id="stats-filter" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by IP, wallet, or session…" spellCheck={false} autoComplete="off" />
+        <label><input type="checkbox" checked={onlyWallet} onChange={(e) => setOnlyWallet(e.target.checked)} /> With wallet only</label>
       </div>
       <div className="st-table">
         <div className="st-row st-th"><span>Last seen (IST)</span><span>Time on site</span><span>IP</span><span>Wallet</span><span>Device</span><span>Pages</span></div>
@@ -201,7 +203,8 @@ const css = `
 .st-row{display:grid;grid-template-columns:1.3fr .8fr 1.2fr 1.2fr 1fr .5fr;gap:10px;width:100%;text-align:left;background:transparent!important;border-radius:0!important;border-bottom:1px solid #2d2757!important;padding:10px 12px!important;font-weight:400!important;color:#ece8ff}
 .st-row.on,.st-row:hover{background:#1a1636!important}
 .st-th{font-size:12px;color:#9a93c7;background:#16122e!important}
-.st-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39d98a;box-shadow:0 0 8px #39d98a;margin-right:6px}
+.st-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#39d98a;margin-right:6px}
+.st-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .st-detail{background:#13102a;padding:12px 16px;border-bottom:1px solid #2d2757;font-size:13px}
 .st-detail p{margin:0 0 6px;color:#c9c2f0;overflow-wrap:anywhere}.st-detail a{color:#b9aaff}
 .st-detail ol{margin:8px 0 0;padding-left:18px;max-height:340px;overflow:auto}.st-detail li{margin:2px 0}

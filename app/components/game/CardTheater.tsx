@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { ChevronLeft, ChevronRight, X, ArrowRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, ArrowRight, Star } from "lucide-react";
 import { cardById } from "@/lib/game/catalog";
 import { cardMesh, loadTexture, disposeScene, smooth } from "@/lib/game/three-utils";
 import { sound } from "@/lib/game/sound";
@@ -82,7 +82,7 @@ export default function CardTheater({ ids, title = "Your battle lineup", onDone,
     <header className="theater-header"><div><span className="eyebrow">{pack?"A NEW DISCOVERY":inspection?"THE COLLECTION":"BEFORE THE BATTLE"}</span><h2>{title}</h2></div><button autoFocus className="round-button light" onClick={onDone} aria-label={pack?"Collect all cards":inspection?"Close card":"Skip showcase"}><X size={20}/></button></header>
     <div ref={host} className="theater-canvas"/>
     {failed&&<img className="theater-fallback" src={card.src} alt={card.name}/>}
-    <div className="theater-bottom"><div className="card-rarity"><Sparkles size={13}/>{card.rarity}</div><h2>{card.name}</h2><div className="theater-pagination"><button className="round-button light" disabled={index===0} aria-label="Previous card" onClick={()=>{setAuto(false);setIndex(index-1);}}><ChevronLeft size={19}/></button><span>{String(index+1).padStart(2,"0")} <i>/ {String(ids.length).padStart(2,"0")}</i></span><button className="round-button light" disabled={index===ids.length-1} aria-label="Next card" onClick={()=>{setAuto(false);setIndex(index+1);}}><ChevronRight size={19}/></button></div>
+    <div className="theater-bottom"><div className="card-rarity"><Star size={12} aria-hidden="true"/>{card.rarity}</div><h2>{card.name}</h2><div className="theater-pagination"><button className="round-button light" disabled={index===0} aria-label="Previous card" onClick={()=>{setAuto(false);setIndex(index-1);}}><ChevronLeft size={19}/></button><span>{String(index+1).padStart(2,"0")} <i>/ {String(ids.length).padStart(2,"0")}</i></span><button className="round-button light" disabled={index===ids.length-1} aria-label="Next card" onClick={()=>{setAuto(false);setIndex(index+1);}}><ChevronRight size={19}/></button></div>
     {!inspection&&<button className="primary-button theater-enter" onClick={()=>pack&&index<ids.length-1?setIndex(index+1):onDone()}>{pack?index===ids.length-1?"Add to collection":"Reveal next card":index===ids.length-1?"Enter the arena":"Skip to battle"}<ArrowRight size={17}/></button>}</div>
     <div className="theater-progress">{ids.map((id,i)=><button key={`${id}-${i}`} aria-label={`Show ${cardById(id).name}`} className={i===index?"current":i<index?"seen":""} onClick={()=>{setAuto(false);setIndex(i);}}/>)}</div>
   </div>;

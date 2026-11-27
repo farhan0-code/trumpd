@@ -109,7 +109,7 @@ export function StarterPack({ onDone }: { onDone: () => void }) {
       setTimeout(onDone, 3200);
     } catch (e) {
       setStep("idle");
-      const msg = e instanceof Error ? e.message.split("\n")[0] : "Something went wrong.";
+      const msg = e instanceof Error ? e.message.split("\n")[0] : "Could not complete starter pack mint. Check your Devnet SOL balance and try again.";
       setErr(msg);
       track("action", { name: "starter pack failed", detail: msg.slice(0, 160) });
     }
@@ -120,15 +120,15 @@ export function StarterPack({ onDone }: { onDone: () => void }) {
     return (
       <>
         <div className="ob-burst" aria-hidden />
-        <h2 className="ob-reveal-title">{TIERS[tier].toUpperCase()} DECK!</h2>
+        <h2 className="ob-reveal-title">{TIERS[tier]} deck unlocked</h2>
         <div className="ob-reveal">
           {ids.map((id, i) => (
             <div key={id} className="ob-reveal-card" style={{ "--i": i - 1 } as React.CSSProperties}>
-              <HoloCard rarity="Holo Rare"><img src={cardById(id).src} alt="" draggable={false} /></HoloCard>
+              <HoloCard rarity="Holo Rare"><img src={cardById(id).src} alt={cardById(id).name} draggable={false} /></HoloCard>
             </div>
           ))}
         </div>
-        <p>Your Token-2022 Deck NFT is minted on Solana Devnet. Let&apos;s battle!</p>
+        <p>Your Token-2022 Deck NFT is minted on Solana Devnet. Preparing match…</p>
       </>
     );
   }
@@ -140,12 +140,12 @@ export function StarterPack({ onDone }: { onDone: () => void }) {
       <div className={`ob-pack ${busy ? "shaking" : ""}`}>
         <img src={artDecks[busy ? tier : 1].pack} alt="" draggable={false} />
       </div>
-      <p>{busy ? label : "Every player gets one free pack. It becomes your soulbound battle deck, minted on Solana."}</p>
-      <button className="cm-btn cm-play qm-btn" disabled={busy || !address} onClick={open}>
-        {busy ? "OPENING…" : "OPEN FREE PACK"}
+      <p>{busy ? label : "Every player gets one free starter pack. It mints as a soulbound Token-2022 battle deck on Solana Devnet."}</p>
+      <button type="button" className="qm-btn" disabled={busy || !address} onClick={open}>
+        {busy ? "Opening…" : "Open free pack"}
       </button>
-      {busy && <small>Approve each step in your Solana wallet.</small>}
-      {err && <p className="err">{err}</p>}
+      {busy && <small>Approve each transaction in your Solana wallet.</small>}
+      {err && <p className="err" aria-live="polite">{err}</p>}
     </>
   );
 }

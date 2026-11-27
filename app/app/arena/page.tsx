@@ -53,6 +53,7 @@ function MatchRow({
   const participant = Boolean(address && (playerA === address || playerB === address));
   const stakeA = BigInt(m.stakeA.toString());
   const staked = stakeA > 0n;
+  const deckSelectId = `accept-deck-${String(id)}`;
 
   async function runNextMagicStep() {
     if (!pubkey) return;
@@ -71,28 +72,46 @@ function MatchRow({
 
   return (
     <div className="card">
-      <b>Match #{String(id)}</b> · {STATUS[st] ?? `Status ${st}`} {delegated ? " (TEE)" : ""} · deck A #
-      {String(m.deckA)} · {staked ? `staked ${fmtUsd(stakeA)} tUSD` : "Rank-only"}
-      {st === 5 && <> · <Link href={`/match/${id}`}>Watch replay</Link></>}
+      <div className="rate-row">
+        <b>
+          Match #{String(id)} · {STATUS[st] ?? `Status ${st}`}
+          {delegated ? " (TEE)" : ""}
+        </b>
+        <span className="tabular">
+          Deck A #{String(m.deckA)} · {staked ? `Staked ${fmtUsd(stakeA)} tUSD` : "Rank-only"}
+        </span>
+      </div>
+      {st === 5 && (
+        <p>
+          <Link href={`/match/${id}`}>Watch replay</Link>
+        </p>
+      )}
       {st === 0 && !mineA && (
-        <div>
-          <select value={deck} onChange={(e) => setDeck(e.target.value)}>
-            {myDecks.map((d) => (
-              <option key={String(d)} value={String(d)}>Deck #{String(d)}</option>
-            ))}
-          </select>{" "}
-          <TxButton
-            label="Accept"
-            fnName="accept_challenge"
-            disabled={!pubkey || !deck}
-            onConfirmed={refetch}
-            build={() => buildAcceptChallengeTx(pubkey!, id, BigInt(deck))}
-          />
+        <div className="field-grid">
+          <div className="field">
+            <label htmlFor={deckSelectId}>Deck to accept with</label>
+            <select id={deckSelectId} value={deck} onChange={(e) => setDeck(e.target.value)}>
+              {myDecks.map((d) => (
+                <option key={String(d)} value={String(d)}>
+                  Deck #{String(d)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field" style={{ justifyContent: "flex-end" }}>
+            <TxButton
+              label="Accept challenge"
+              fnName="accept_challenge"
+              disabled={!pubkey || !deck}
+              onConfirmed={refetch}
+              build={() => buildAcceptChallengeTx(pubkey!, id, BigInt(deck))}
+            />
+          </div>
         </div>
       )}
       {st === 0 && (
         <TxButton
-          label="Expire (after 1h)"
+          label="Expire challenge (after 1h)"
           fnName="expire_challenge"
           disabled={!pubkey}
           onConfirmed={refetch}
@@ -100,9 +119,9 @@ function MatchRow({
         />
       )}
       {[1, 2, 3, 4].includes(st) && (
-        <div style={{ marginTop: 8 }}>
+        <div className="row">
           {participant && (
-            <button disabled={teeBusy} onClick={runNextMagicStep}>
+            <button type="button" disabled={teeBusy} onClick={runNextMagicStep}>
               {teeBusy
                 ? "Executing…"
                 : !delegated && st === 1
@@ -119,18 +138,22 @@ function MatchRow({
             </button>
           )}
           {teeInfo && (
-            <p>
+            <p aria-live="polite">
               <small>
                 {teeInfo.msg}{" "}
                 {teeInfo.sig && (
                   <a href={explorerTx(teeInfo.sig, teeInfo.target)} target="_blank" rel="noreferrer">
-                    view on {teeInfo.target.toUpperCase()} explorer
+                    View on {teeInfo.target.toUpperCase()} explorer
                   </a>
                 )}
               </small>
             </p>
           )}
-          {teeErr && <p className="err">{teeErr}</p>}
+          {teeErr && (
+            <p className="err" aria-live="polite">
+              {teeErr}
+            </p>
+          )}
           {!delegated && st === 1 && (
             <TxButton
               label="Reclaim stuck (after 10m)"
@@ -215,28 +238,42 @@ export default function Arena() {
 
   return (
     <Gate>
+      <h1>Onchain arena</h1>
       <div className="card">
-        <h2>Challenge</h2>
-        <select value={sel} onChange={(e) => setDeck(e.target.value)}>
-          {live.map((d) => (
-            <option key={String(d.id)} value={String(d.id)}>
-              {TIERS[d.tier]} Deck #{String(d.id)}
-            </option>
-          ))}
-        </select>{" "}
-        <input
-          placeholder="opponent Solana pubkey (blank = open challenge)"
-          value={opp}
-          onChange={(e) => setOpp(e.target.value)}
-          size={46}
-        />
+        <h2>Create challenge</h2>
+        <div className="field-grid">
+          <div className="field">
+            <label htmlFor="challenge-deck">Your deck</label>
+            <select id="challenge-deck" value={sel} onChange={(e) => setDeck(e.target.value)}>
+              {live.length === 0 && <option value="">No active decks</option>}
+              {live.map((d) => (
+                <option key={String(d.id)} value={String(d.id)}>
+                  {TIERS[d.tier]} Deck #{String(d.id)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="challenge-opponent">Opponent Solana address (optional)</label>
+            <input
+              id="challenge-opponent"
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Leave blank for an open challenge…"
+              value={opp}
+              onChange={(e) => setOpp(e.target.value)}
+            />
+            {!oppOk && <span className="err">Enter a valid Solana base58 address or leave blank.</span>}
+          </div>
+        </div>
         {stake && (
-          <p>
+          <p className="tabular">
             <small>
               {stake.available > 0n
                 ? "Escrow covers the stake: staked match if both sides can cover theirs; otherwise Rank-only."
-                : "Escrow is empty: this will be Rank-only."}{" "}
-              Available {fmtUsd(stake.available)} tUSD.
+                : "Escrow is empty: this challenge runs Rank-only."}{" "}
+              Available escrow: {fmtUsd(stake.available)} tUSD.
             </small>
           </p>
         )}
@@ -256,6 +293,10 @@ export default function Arena() {
       </div>
 
       <h2>Recent matches</h2>
+      {q.isLoading && <div className="card"><p>Loading recent matches…</p></div>}
+      {!q.isLoading && !(q.data?.rows ?? []).length && (
+        <div className="card"><p>No recent matches found onchain.</p></div>
+      )}
       {(q.data?.rows ?? []).map((r) => (
         <MatchRow
           key={String(r.id)}
@@ -268,12 +309,19 @@ export default function Arena() {
       ))}
 
       <div className="card">
-        <h3>Ratings (players in recent matches)</h3>
-        {(q.data?.players ?? []).map((p, i) => (
-          <div key={p}>
-            {p.slice(0, 6)}…{p.slice(-4)}: {q.data?.ratings[i] ?? 500}
-          </div>
-        ))}
+        <h3>Recent player ratings</h3>
+        {(q.data?.players ?? []).length === 0 ? (
+          <p>No active players in recent matches.</p>
+        ) : (
+          (q.data?.players ?? []).map((p, i) => (
+            <div className="rate-row" key={p}>
+              <span>
+                {p.slice(0, 6)}…{p.slice(-4)}
+              </span>
+              <b className="tabular">{q.data?.ratings[i] ?? 500}</b>
+            </div>
+          ))
+        )}
       </div>
     </Gate>
   );

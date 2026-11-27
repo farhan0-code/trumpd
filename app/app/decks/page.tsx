@@ -42,32 +42,43 @@ function Rates() {
 
   return (
     <div className="card">
-      <h3>Rates</h3>
-      <p><small>Rates track live Raydium CLMM APR feeds and publish to Solana Devnet RateOracle; payouts are reserve-funded Devnet tUSD.</small></p>
+      <h2>Yield rates</h2>
+      <p>
+        <small>
+          Rates track Raydium CLMM APR feeds published to Solana Devnet RateOracle; payouts settle in reserve-funded Devnet tUSD.
+        </small>
+      </p>
       {TIERS.map((name, tier) => {
         const src = rateSources.find(
           (s) => String(s.tier) === String(tier) || String(s.tier).toLowerCase() === name.toLowerCase()
         );
         const bps = q.data?.ratesBps[tier];
         return (
-          <div key={name}>
-            {name}: {bps === undefined ? "…" : (bps / 100).toFixed(2) + "%"} APR ·{" "}
-            {src?.live ? (
-              <>
-                feed: <a href={src.sourceUrl} target="_blank" rel="noreferrer">{src.source}</a> (read {src.readAt})
-              </>
-            ) : (
-              "demo rate, not live"
-            )}
-            {src?.note && <div><small>{src.note}</small></div>}
+          <div className="rate-row" key={name}>
+            <span>
+              <b>{name}</b> ·{" "}
+              {src?.live ? (
+                <>
+                  <a href={src.sourceUrl} target="_blank" rel="noreferrer">
+                    {src.source}
+                  </a>{" "}
+                  ({src.readAt})
+                </>
+              ) : (
+                "demo rate"
+              )}
+            </span>
+            <b className="tabular">{bps === undefined ? "…" : `${(bps / 100).toFixed(2)}% APR`}</b>
           </div>
         );
       })}
-      <small>
-        Last update: {q.data?.lastUpdate ? new Date(q.data.lastUpdate * 1000).toLocaleString() : "never"}
-        {q.data?.mainnetSlot ? ` · Devnet slot ${q.data.mainnetSlot}` : ""}
-        {q.data?.stale ? <b className="err"> · stale</b> : null}
-      </small>
+      <p>
+        <small className="tabular">
+          Last update: {q.data?.lastUpdate ? new Date(q.data.lastUpdate * 1000).toLocaleString() : "never"}
+          {q.data?.mainnetSlot ? ` · Devnet slot ${q.data.mainnetSlot}` : ""}
+          {q.data?.stale ? <b className="err"> · stale</b> : null}
+        </small>
+      </p>
     </div>
   );
 }
@@ -90,20 +101,41 @@ export default function Decks() {
 
   return (
     <Gate>
+      <h1>Your decks &amp; vault</h1>
       <Rates />
-      {decks.length === 0 && <div className="card">No decks yet. Deposit first.</div>}
+      {decks.length === 0 && (
+        <div className="card">
+          <p>No minted decks yet. Claim testnet tokens and mint your first deck under Fund &amp; mint.</p>
+        </div>
+      )}
       {decks.map((d) => {
         const svg = svgFromUri(d.uri);
         const lineup = cards.filter((c) => c.tier === d.tier);
+        const seedId = `seed-escrow-${String(d.id)}`;
         return (
           <div className="card" key={String(d.id)}>
-            <div className="row">
-              {svg && <img src={svg} alt={`Deck ${d.id}`} width={180} />}
-              <div>
-                <h3>{TIERS[d.tier]} Deck #{String(d.id)} {d.retired && "(retired)"}</h3>
-                <div>Principal: {d.asset === 0 ? fmtUsd(d.principal) : fmtGold(d.principal)} {ASSETS[d.asset]}</div>
-                <div>Escrow available: {fmtUsd(d.available)} tUSD{d.seeded > 0n && " (includes demo seed)"}</div>
-                <div>Locked in stake: {fmtUsd(d.locked)} tUSD</div>
+            <div className="row" style={{ alignItems: "center" }}>
+              {svg && <img src={svg} alt={`Deck ${d.id}`} width={160} height={220} />}
+              <div style={{ flex: 1, minWidth: 220 }}>
+                <h3>
+                  {TIERS[d.tier]} Deck #{String(d.id)} {d.retired && "(retired)"}
+                </h3>
+                <div className="rate-row">
+                  <span>Principal</span>
+                  <b>
+                    {d.asset === 0 ? fmtUsd(d.principal) : fmtGold(d.principal)} {ASSETS[d.asset]}
+                  </b>
+                </div>
+                <div className="rate-row">
+                  <span>Escrow available</span>
+                  <b>
+                    {fmtUsd(d.available)} tUSD{d.seeded > 0n && " (seeded)"}
+                  </b>
+                </div>
+                <div className="rate-row">
+                  <span>Locked in stake</span>
+                  <b>{fmtUsd(d.locked)} tUSD</b>
+                </div>
                 <TxButton
                   label="Checkpoint yield"
                   fnName="checkpoint_yield"
@@ -114,18 +146,26 @@ export default function Decks() {
               </div>
             </div>
             <details>
-              <summary>Cards</summary>
+              <summary>Lineup cards ({lineup.length})</summary>
               {lineup.map((c) => (
-                <div key={c.id}>
-                  {c.name} · HP {c.hp} ATK {c.atk} DEF {c.def} SPD {c.spd} · {c.ability}: {c.rule}
-                  {!c.implemented && <b className="err"> · ability inactive</b>}
+                <div className="rate-row" key={c.id}>
+                  <span>
+                    <b>{c.name}</b> · {c.ability}: {c.rule}
+                    {!c.implemented && <b className="err"> · ability inactive</b>}
+                  </span>
+                  <small>
+                    HP {c.hp} · ATK {c.atk} · DEF {c.def} · SPD {c.spd}
+                  </small>
                 </div>
               ))}
             </details>
             {isAuthority && (
               <details>
                 <summary>Seed escrow (protocol authority)</summary>
-                <input value={seed} onChange={(e) => setSeed(e.target.value)} /> tUSD
+                <div className="field" style={{ maxWidth: 220, marginTop: 10 }}>
+                  <label htmlFor={seedId}>Amount (tUSD)</label>
+                  <input id={seedId} inputMode="decimal" value={seed} onChange={(e) => setSeed(e.target.value)} />
+                </div>
                 <TxButton
                   label="Seed escrow from reserve"
                   fnName="seed_escrow"

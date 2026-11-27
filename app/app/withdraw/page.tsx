@@ -32,21 +32,37 @@ function Row({ d, goldPrice, refetch }: { d: DeckView; goldPrice: bigint; refetc
   const fmtP = exit === 0 ? fmtUsd : fmtGold;
   const minOut = ((pOut + eOut) * BigInt(Math.round((100 - Number(slip || 0)) * 100))) / 10000n;
   const blocked = d.locked > 0n;
+  const exitId = `withdraw-exit-${String(d.id)}`;
+  const slipId = `withdraw-slip-${String(d.id)}`;
 
   return (
     <div className="card">
-      <h3>{TIERS[d.tier]} Deck #{String(d.id)}</h3>
-      <select value={exit} onChange={(e) => setExit(+e.target.value)}>
-        {ASSETS.map((a, i) => (
-          <option key={a} value={i}>Exit as {a}</option>
-        ))}
-      </select>{" "}
-      slippage <input size={3} value={slip} onChange={(e) => setSlip(e.target.value)} />%
-      <p>
-        You receive: {fmtP(pOut)} {ASSETS[exit]} principal + {fmtP(eOut)} {ASSETS[exit]} escrow
+      <h3>
+        {TIERS[d.tier]} Deck #{String(d.id)}
+      </h3>
+      <div className="field-grid">
+        <div className="field">
+          <label htmlFor={exitId}>Exit currency</label>
+          <select id={exitId} value={exit} onChange={(e) => setExit(+e.target.value)}>
+            {ASSETS.map((a, i) => (
+              <option key={a} value={i}>
+                Exit as {a}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field" style={{ maxWidth: 180 }}>
+          <label htmlFor={slipId}>Slippage tolerance (%)</label>
+          <input id={slipId} inputMode="decimal" value={slip} onChange={(e) => setSlip(e.target.value)} />
+        </div>
+      </div>
+      <p className="tabular">
+        You receive: <b>{fmtP(pOut)} {ASSETS[exit]}</b> principal + <b>{fmtP(eOut)} {ASSETS[exit]}</b> escrow
       </p>
       {blocked && (
-        <p className="err">A stake is locked ({fmtUsd(d.locked)} tUSD). Resolve or reclaim the match first.</p>
+        <p className="err">
+          A stake is locked ({fmtUsd(d.locked)} tUSD). Resolve or reclaim the active match first.
+        </p>
       )}
       <TxButton
         label="Withdraw all"
@@ -80,8 +96,11 @@ export default function Withdraw() {
 
   return (
     <Gate>
+      <h1>Withdraw from vault</h1>
       {live.length === 0 ? (
-        <div className="card">No active decks.</div>
+        <div className="card">
+          <p>No active decks available to withdraw.</p>
+        </div>
       ) : (
         live.map((d) => <Row key={String(d.id)} d={d} goldPrice={oracleQ.data ?? 0n} refetch={onDone} />)
       )}

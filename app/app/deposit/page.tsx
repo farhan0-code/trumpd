@@ -73,18 +73,30 @@ export default function Deposit() {
 
   return (
     <Gate>
+      <h1>Fund and mint deck</h1>
       <div className="card">
         <h2>1. Claim Devnet test tokens</h2>
-        <p>
-          tUSD and tGOLD are Solana Devnet SPL tokens, claimable once per 24h. Balance:{" "}
-          {fmt(q.data?.bal ?? 0n)} {tokenKey}
+        <p className="tabular">
+          tUSD and tGOLD are Solana Devnet SPL tokens, claimable once per 24h. Current balance:{" "}
+          <b>
+            {fmt(q.data?.bal ?? 0n)} {tokenKey}
+          </b>
         </p>
-        <select value={asset} onChange={(e) => setAsset(+e.target.value)}>
-          {ASSETS.map((a, i) => (
-            <option key={a} value={i}>{a}</option>
-          ))}
-        </select>{" "}
-        {wait > 0 && <span> next claim in {Math.ceil(wait / 3600)}h</span>}
+        <div className="field" style={{ maxWidth: 220 }}>
+          <label htmlFor="faucet-asset">Token to claim</label>
+          <select id="faucet-asset" value={asset} onChange={(e) => setAsset(+e.target.value)}>
+            {ASSETS.map((a, i) => (
+              <option key={a} value={i}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </div>
+        {wait > 0 && (
+          <p className="tabular">
+            <small>Next claim available in {Math.ceil(wait / 3600)}h</small>
+          </p>
+        )}
         <TxButton
           label={`Claim ${tokenKey}`}
           fnName="faucet_drip"
@@ -96,25 +108,37 @@ export default function Deposit() {
 
       <div className="card">
         <h2>2. Deposit and mint a Token-2022 Deck</h2>
-        <p>
-          Pick a tier. Oracle rate: {((q.data?.ratesBps[tier] ?? 0) / 100).toFixed(2)}% APR. Yield is paid in
-          tUSD from the reserve. Minimum 10 tUSD
+        <p className="tabular">
+          Oracle rate: <b>{((q.data?.ratesBps[tier] ?? 0) / 100).toFixed(2)}% APR</b>. Yield accrues in tUSD from the reserve. Minimum 10 tUSD
           {asset === 1 && q.data?.goldPrice
             ? ` (tGOLD valued at ${fmtUsd(q.data.goldPrice)} tUSD per tGOLD)`
-            : ""}.
+            : ""}
+          .
         </p>
-        <div className="row">
+        <div className="row" role="radiogroup" aria-label="Deck tier">
           {TIERS.map((t, i) => (
-            <button key={t} className={tier === i ? "" : "ghost"} onClick={() => setTier(i)}>
-              {t}<br /><small>{BLURB[i]}</small>
+            <button
+              type="button"
+              key={t}
+              className={`tier-choice ${tier === i ? "selected" : ""}`}
+              onClick={() => setTier(i)}
+            >
+              <b>{t}</b>
+              <small>{BLURB[i]}</small>
             </button>
           ))}
         </div>
-        <p>
-          <input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" /> {tokenKey}
-        </p>
+        <div className="field" style={{ maxWidth: 260 }}>
+          <label htmlFor="deposit-amount">Deposit amount ({tokenKey})</label>
+          <input
+            id="deposit-amount"
+            value={amt}
+            onChange={(e) => setAmt(e.target.value)}
+            inputMode="decimal"
+          />
+        </div>
         <TxButton
-          label="Deposit & Mint Deck"
+          label="Deposit & mint deck"
           fnName="deposit_deck"
           disabled={!pubkey || amount === 0n}
           onConfirmed={() => {

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { useQuery } from "@tanstack/react-query";
+import { Bot, RefreshCw, Swords } from "lucide-react";
 import { DELEGATION_PROGRAM_ID, baseConnection } from "@/lib/chain";
 import { PROGRAM_ID, ZERO_PUBKEY, getProgram } from "@/lib/contracts";
 import { configPda, matchPda, playerPda } from "@/lib/pda";
@@ -84,29 +85,56 @@ export default function Leaderboard() {
   const rows = q.data?.rows ?? [];
 
   return (
-    <div className="qm-screen lb-screen">
-      <header className="qm-top">
-        <Link className="cm-btn qm-back" href="/">◀ MENU</Link>
-        <Link className="cm-btn cm-play qm-back" href="/play">BATTLE</Link>
-      </header>
-      <h1 className="lb-title">LEADERBOARD</h1>
-      <section className="qm-card lb-card">
-        {!n && <p>No matches yet. Be the first: tap Battle.</p>}
-        {n > 0 && !rows.length && <p>Loading ratings from Solana Devnet…</p>}
-        <ol className="lb-list">
-          {rows.map((row, i) => (
-            <li key={row.p} className={`${row.p === address ? "me" : ""} ${i < 3 ? `top top-${i + 1}` : ""}`}>
-              <span className="lb-rank">{i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>
-              <span className="lb-who">
-                {row.p === address ? "You" : botAddr && row.p === botAddr ? "🤖 Practice bot" : short(row.p)}
-                <small>{row.w}W · {row.l}L{row.d ? ` · ${row.d}D` : ""}</small>
-              </span>
-              <b className="lb-rating">{row.r || 500}</b>
-            </li>
-          ))}
-        </ol>
+    <div className="qm-screen">
+      <div className="lb-head">
+        <div>
+          <h1 className="lb-title">Leaderboard</h1>
+          <p className="lb-sub">Elo ratings stored onchain on Solana Devnet · {n} matches</p>
+        </div>
+        <Link className="qm-back primary" href="/play">
+          <Swords size={15} aria-hidden="true" /> Enter match
+        </Link>
+      </div>
+
+      <section className="qm-card lb-card" aria-label="Player rankings">
+        {q.isLoading ? (
+          <p>Loading ratings from Solana Devnet…</p>
+        ) : q.isError ? (
+          <>
+            <p className="err">Could not load leaderboard from Solana Devnet. Check your connection and retry.</p>
+            <button type="button" className="subtle-button" onClick={() => void q.refetch()}>
+              <RefreshCw size={13} aria-hidden="true" /> Retry
+            </button>
+          </>
+        ) : !rows.length ? (
+          <p>No settled matches yet. Play a match to claim rank 1.</p>
+        ) : (
+          <ol className="lb-list">
+            {rows.map((row, i) => {
+              const isMe = row.p === address;
+              const isBotPlayer = Boolean(botAddr && row.p === botAddr);
+              return (
+                <li
+                  key={row.p}
+                  className={`${isMe ? "me" : ""} ${i < 3 ? `top top-${i + 1}` : ""}`}
+                >
+                  <span className="lb-rank">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="lb-who">
+                    <span className="lb-name">
+                      {isBotPlayer && <Bot size={14} aria-hidden="true" />}
+                      {isMe ? "You" : isBotPlayer ? "Practice bot" : short(row.p)}
+                    </span>
+                    <small>
+                      {row.w}W · {row.l}L{row.d ? ` · ${row.d}D` : ""}
+                    </small>
+                  </span>
+                  <b className="lb-rating">{row.r || 500}</b>
+                </li>
+              );
+            })}
+          </ol>
+        )}
       </section>
-      <p className="qm-foot">Elo ratings stored onchain on Solana Devnet · {n} matches</p>
     </div>
   );
 }

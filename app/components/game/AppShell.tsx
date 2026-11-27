@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -39,7 +39,12 @@ const links = [
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const game = path === "/" || path === "/collection" || path === "/packs" || path === "/play" || path === "/leaderboard";
+  const game =
+    path === "/" ||
+    path === "/collection" ||
+    path === "/packs" ||
+    path === "/play" ||
+    path === "/leaderboard";
   const {
     address,
     isConnected,
@@ -65,6 +70,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [funding, setFunding] = useState(false);
   const [fundNote, setFundNote] = useState("");
 
+  useEffect(() => {
+    if (!walletModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !connectingWallet) closeWalletModal();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [walletModalOpen, connectingWallet, closeWalletModal]);
+
   if (path.startsWith("/stats")) return <>{children}</>;
   if (!authenticated) return <LandingGate />;
 
@@ -81,7 +95,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ address }),
       });
       const result = await response.json().catch(() => ({}));
-      if (response.status === 429 || result.reason === "cooldown") throw new Error("This wallet used its daily airdrop.");
+      if (response.status === 429 || result.reason === "cooldown") {
+        throw new Error("This wallet used its daily airdrop.");
+      }
       if (!response.ok || result.error) throw new Error(result.error || "Airdrop failed.");
       setFundNote("1 Devnet SOL sent.");
       await refetchBalances();
@@ -94,120 +110,244 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <a href="#main-content" className="sr-only">
+        Skip to main content
+      </a>
       <header className="site-header">
         <Link className="brand-lockup" href="/" aria-label="Trumpd home">
-          <span className="brand-icon"><Zap size={20} fill="currentColor" /></span>
-          <b>Trumpd<sup>DEVNET</sup></b>
+          <span className="brand-icon">
+            <Zap size={18} fill="currentColor" aria-hidden="true" />
+          </span>
+          <b>
+            Trumpd<sup>Devnet</sup>
+          </b>
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           {links.map(({ href, name, icon: Icon }) => (
             <Link className={path === href ? "active" : ""} href={href} key={href}>
-              <Icon size={15} />{name}
+              <Icon size={15} aria-hidden="true" />
+              {name}
             </Link>
           ))}
         </nav>
         <div className="header-right">
-          <span className="network-label"><span />SOLANA DEVNET</span>
-          <Link className="sol-chip" href="/decks" aria-label={`${balances.sol.toFixed(3)} Devnet SOL in your wallet`}>
-            <Coins size={13} /><b>{balances.sol.toFixed(2)}</b><span>SOL</span>
+          <span className="network-label">
+            <span aria-hidden="true" />
+            Solana Devnet
+          </span>
+          <Link
+            className="sol-chip"
+            href="/decks"
+            aria-label={`${balances.sol.toFixed(3)} Devnet SOL in your wallet`}
+          >
+            <Coins size={13} aria-hidden="true" />
+            <b>{balances.sol.toFixed(2)}</b>
+            <span>SOL</span>
           </Link>
-          <button className="wallet-button" onClick={openWalletModal}>
-            <span className="wallet-avatar">{isLocalWallet ? <KeyRound size={13} /> : <Wallet size={13} />}</span>
+          <button
+            type="button"
+            className="wallet-button"
+            onClick={openWalletModal}
+            aria-label={address ? `Wallet ${address.slice(0, 4)}…${address.slice(-4)}` : "Connect wallet"}
+          >
+            <span className="wallet-avatar">
+              {isLocalWallet ? (
+                <KeyRound size={12} aria-hidden="true" />
+              ) : (
+                <Wallet size={12} aria-hidden="true" />
+              )}
+            </span>
             <span>{address ? `${address.slice(0, 4)}…${address.slice(-4)}` : "Connect"}</span>
-            <ChevronDown size={12} />
+            <ChevronDown size={12} aria-hidden="true" />
           </button>
         </div>
       </header>
 
       <DevnetBootstrap />
 
-      <main className={game ? "game-main" : "legacy-main"}>
+      <main id="main-content" className={game ? "game-main" : "legacy-main"}>
         {game ? (
           children
         ) : (
           <>
-            <div className="vault-subnav">
+            <nav className="vault-subnav" aria-label="Vault sections">
               {[
                 ["/deposit", "Fund & mint"],
-                ["/decks", "My vault"],
+                ["/decks", "My decks"],
                 ["/arena", "Onchain arena"],
                 ["/pool", "Liquidity"],
                 ["/withdraw", "Exit"],
               ].map(([href, label]) => (
-                <Link key={href} href={href} className={path === href ? "active" : ""}>{label}</Link>
+                <Link key={href} href={href} className={path === href ? "active" : ""}>
+                  {label}
+                </Link>
               ))}
-            </div>
+            </nav>
             <NetworkGuard>{children}</NetworkGuard>
           </>
         )}
       </main>
 
       <footer className="site-footer">
-        <span><span className="footer-mark">◇</span> Collection with a pulse.</span>
-        <span>Trumpd · Solana Devnet<span className="footer-dot" />Private rollups by MagicBlock<ArrowUpRight size={11} /></span>
+        <span>
+          <span className="footer-mark" aria-hidden="true">
+            <Zap size={11} fill="currentColor" />
+          </span>
+          Trumpd Arena
+        </span>
+        <span>
+          Solana Devnet
+          <span className="footer-dot" aria-hidden="true" />
+          MagicBlock private rollups
+        </span>
       </footer>
 
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {links.map(({ href, name, icon: Icon }) => (
           <Link className={path === href ? "active" : ""} href={href} key={href}>
-            <Icon size={19} /><span>{name}</span>
+            <Icon size={19} aria-hidden="true" />
+            <span>{name}</span>
           </Link>
         ))}
       </nav>
 
       {walletModalOpen && (
-        <div className="modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget && !connectingWallet) closeWalletModal(); }}>
-          <section className="confirmation wallet-dialog" role="dialog" aria-modal="true" aria-label="Wallet">
-            <button className="round-button dismiss" onClick={closeWalletModal} aria-label="Close wallet dialog"><X size={18} /></button>
-            <span className="brand-icon"><Wallet size={22} /></span>
+        <div className="modal-backdrop">
+          <button
+            type="button"
+            className="sr-only"
+            aria-label="Close wallet dialog"
+            onClick={() => {
+              if (!connectingWallet) closeWalletModal();
+            }}
+          />
+          <section className="wallet-dialog" role="dialog" aria-modal="true" aria-label="Wallet">
+            <button
+              type="button"
+              className="dismiss"
+              onClick={closeWalletModal}
+              aria-label="Close wallet dialog"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+            <span className="brand-icon">
+              <Wallet size={20} aria-hidden="true" />
+            </span>
             <h2>{isConnected ? "Your Devnet pass" : "Connect a Devnet wallet"}</h2>
             <p>
               {isConnected
-                ? `${walletName || "Solana wallet"} · ${isLocalWallet ? "browser-only key, stored on this device." : "external wallet."}`
-                : "Use a browser pass or connect an existing Solana wallet."}
+                ? `${walletName || "Solana wallet"} · ${isLocalWallet ? "browser-only key stored on this device" : "external wallet"}`
+                : "Create a browser pass or connect an existing Solana wallet."}
             </p>
-            {walletError && <p className="err">{walletError}</p>}
+            {walletError && (
+              <p className="err" aria-live="polite">
+                {walletError}
+              </p>
+            )}
             {isConnected ? (
               <>
                 <code>{address}</code>
                 <div className="wallet-balance-grid">
-                  <div><span>GAS</span><b>{balances.sol.toFixed(3)} SOL</b></div>
-                  <div><span>TEST USD</span><b>{fmtUsd(balances.tusd)} tUSD</b></div>
+                  <div>
+                    <span>Gas</span>
+                    <b>{balances.sol.toFixed(3)} SOL</b>
+                  </div>
+                  <div>
+                    <span>Test USD</span>
+                    <b>{fmtUsd(balances.tusd)} tUSD</b>
+                  </div>
                 </div>
                 <div className="wallet-dialog-links">
-                  <a href={explorerAddr(address!, "l1")} target="_blank" rel="noreferrer">Explorer <ExternalLink size={12} /></a>
-                  {isLocalWallet && <button onClick={exportLocalWallet}><Download size={12} /> Recovery file</button>}
+                  <a href={explorerAddr(address!, "l1")} target="_blank" rel="noreferrer">
+                    Explorer <ExternalLink size={12} aria-hidden="true" />
+                  </a>
+                  {isLocalWallet && (
+                    <button type="button" onClick={exportLocalWallet}>
+                      <Download size={12} aria-hidden="true" /> Recovery file
+                    </button>
+                  )}
                 </div>
                 {isLocalWallet && (
                   <div className="wallet-airdrop">
-                    <div><ShieldCheck size={15} /><span><b>Devnet gas station</b><small>1 SOL, once every 24 hours</small></span></div>
-                    <button disabled={funding} onClick={() => void fundGas()}>{funding ? "Sending…" : "Airdrop SOL"}</button>
-                    {fundNote && <p>{fundNote}</p>}
+                    <div>
+                      <ShieldCheck size={16} aria-hidden="true" />
+                      <span>
+                        <b>Devnet gas station</b>
+                        <small>1 SOL once every 24 hours</small>
+                      </span>
+                    </div>
+                    <button type="button" disabled={funding} onClick={() => void fundGas()}>
+                      {funding ? "Sending…" : "Airdrop SOL"}
+                    </button>
+                    {fundNote && <p aria-live="polite">{fundNote}</p>}
                   </div>
                 )}
-                <button className="subtle-button" onClick={() => { void logout(); closeWalletModal(); }}><LogOut size={13} /> Sign out</button>
+                <button
+                  type="button"
+                  className="subtle-button"
+                  onClick={() => {
+                    void logout();
+                    closeWalletModal();
+                  }}
+                >
+                  <LogOut size={14} aria-hidden="true" /> Sign out
+                </button>
               </>
             ) : (
-              <div className="wallet-choices">
-                <button className="wallet-choice local" onClick={() => { connectLocalWallet(); closeWalletModal(); }}>
-                  <span className="wallet-choice-icon"><KeyRound size={17} /></span>
-                  <span><b>Create Devnet pass</b><small>No extension needed · browser only</small></span>
-                  <ArrowUpRight size={14} />
+              <div>
+                <button
+                  type="button"
+                  className="wallet-choice local"
+                  onClick={() => {
+                    connectLocalWallet();
+                    closeWalletModal();
+                  }}
+                >
+                  <span className="wallet-choice-icon">
+                    <KeyRound size={17} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <b>Create Devnet pass</b>
+                    <small>No extension needed · browser only</small>
+                  </span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </button>
                 {availableWallets.map((wallet) => (
-                  <button key={wallet.name} className="wallet-choice" disabled={Boolean(connectingWallet)} onClick={() => void connectWallet(wallet).catch(() => undefined)}>
-                    {wallet.icon ? <img src={wallet.icon} alt="" width={20} height={20} /> : <Wallet size={16} />}
+                  <button
+                    type="button"
+                    key={wallet.name}
+                    className="wallet-choice"
+                    disabled={Boolean(connectingWallet)}
+                    onClick={() => void connectWallet(wallet).catch(() => undefined)}
+                  >
+                    {wallet.icon ? (
+                      <img src={wallet.icon} alt="" width={20} height={20} />
+                    ) : (
+                      <Wallet size={16} aria-hidden="true" />
+                    )}
                     <span>{connectingWallet === wallet.name ? `Connecting ${wallet.name}…` : wallet.name}</span>
-                    <ArrowUpRight size={14} />
+                    <ArrowUpRight size={14} aria-hidden="true" />
                   </button>
                 ))}
                 {legacyProviders.map((provider) => (
-                  <button key={provider.name} className="wallet-choice" disabled={Boolean(connectingWallet)} onClick={() => void connectLegacy(provider).catch(() => undefined)}>
-                    <Wallet size={16} /><span>{connectingWallet === provider.name ? `Connecting ${provider.name}…` : provider.name}</span><ArrowUpRight size={14} />
+                  <button
+                    type="button"
+                    key={provider.name}
+                    className="wallet-choice"
+                    disabled={Boolean(connectingWallet)}
+                    onClick={() => void connectLegacy(provider).catch(() => undefined)}
+                  >
+                    <Wallet size={16} aria-hidden="true" />
+                    <span>{connectingWallet === provider.name ? `Connecting ${provider.name}…` : provider.name}</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
                   </button>
                 ))}
-                {totalOptions === 0 && ready && <p className="wallet-none">No wallet extension detected. The Devnet pass works instantly.</p>}
-                <button className="subtle-button" onClick={refreshWallets}><RefreshCw size={13} /> Rescan wallets</button>
+                {totalOptions === 0 && ready && (
+                  <p className="wallet-none">No wallet extension detected. The Devnet pass works without one.</p>
+                )}
+                <button type="button" className="subtle-button" onClick={refreshWallets}>
+                  <RefreshCw size={13} aria-hidden="true" /> Rescan wallets
+                </button>
               </div>
             )}
           </section>

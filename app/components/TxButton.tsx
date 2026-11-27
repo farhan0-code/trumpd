@@ -49,15 +49,15 @@ export function TxButton({
 
   return (
     <div className="tx">
-      <button disabled={disabled || busy || !address} onClick={submit}>
+      <button type="button" disabled={disabled || busy || !address} onClick={submit}>
         {busy ? "Confirm in wallet…" : label}
       </button>
       {sig && (
-        <a href={explorerTx(sig, target)} target="_blank" rel="noreferrer">
+        <a href={explorerTx(sig, target)} target="_blank" rel="noreferrer" aria-live="polite">
           ✓ Confirmed · view on explorer
         </a>
       )}
-      {err && <p className="err">{err}</p>}
+      {err && <p className="err" aria-live="polite">{err}</p>}
     </div>
   );
 }

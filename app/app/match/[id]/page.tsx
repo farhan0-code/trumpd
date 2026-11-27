@@ -98,11 +98,14 @@ export default function Match() {
 
   return (
     <Gate>
+      <h1>Match #{String(id)}</h1>
       <div className="card">
-        <h2>Match #{String(id)} · {m ? STATUS[Number(m.status)] : "…"}</h2>
-        <small>
-          MagicBlock PER confidential commit-reveal + VRF Ephemeral Queue + Scheduled Crank · Replay computed deterministically by Rust <code>engine.wasm</code>.
-        </small>
+        <h2>{m ? STATUS[Number(m.status)] : "Loading…"}</h2>
+        <p>
+          <small>
+            MagicBlock PER confidential commit-reveal + VRF Ephemeral Queue + Scheduled Crank · Replay computed deterministically by Rust <code>engine.wasm</code>.
+          </small>
+        </p>
         {q.data?.mPda && (
           <p>
             <small>
@@ -112,7 +115,7 @@ export default function Match() {
           </p>
         )}
         {m && (
-          <p>
+          <p className="tabular">
             {TIERS[Number(q.data?.dA?.tier ?? m.tierA)]} (deck #{String(m.deckA)}) vs{" "}
             {TIERS[Number(q.data?.dB?.tier ?? m.tierB)]} (deck #{String(m.deckB)}) · stakes{" "}
             {fmtUsd(BigInt(m.stakeA.toString()))} / {fmtUsd(BigInt(m.stakeB.toString()))} tUSD · winner{" "}
@@ -121,19 +124,26 @@ export default function Match() {
         )}
         {!resolved && m && <p>Waiting for VRF &amp; TEE crank completion…</p>}
         {verdict}
-        {replayErr && <p className="err">WASM replay failed: {replayErr}</p>}
-        <p><small>Elo rating changes and tUSD stake settlements appear in Arena ratings and Deck Escrow.</small></p>
+        {replayErr && <p className="err" aria-live="polite">WASM replay failed: {replayErr}</p>}
+        <p><small>Elo rating changes and tUSD stake settlements appear in Arena ratings and My decks.</small></p>
       </div>
       <div className="card">
-        {actions.slice(0, shown).map((a, i) => (
-          <div key={i}>
-            R{a.round} · side {a.side ? "B" : "A"}: {name(a.cardId)} {KIND[a.kind] ?? "acts"}
-            {a.kind === 0 && (
-              <> {name(a.targetCardId)} for {a.damage}{a.crit ? " (crit)" : ""}{a.dodged ? " (dodged)" : ""} → HP {a.targetHpAfter}</>
-            )}
-            {a.kind === 1 && <> {name(a.targetCardId)} → HP {a.targetHpAfter}</>}
-          </div>
-        ))}
+        <h3>Replay log</h3>
+        {actions.length === 0 ? (
+          <p>Waiting for actions…</p>
+        ) : (
+          actions.slice(0, shown).map((a, i) => (
+            <div className="rate-row" key={i}>
+              <span>
+                R{a.round} · side {a.side ? "B" : "A"}: <b>{name(a.cardId)}</b> {KIND[a.kind] ?? "acts"}
+                {a.kind === 0 && (
+                  <> {name(a.targetCardId)} for {a.damage}{a.crit ? " (crit)" : ""}{a.dodged ? " (dodged)" : ""} → HP {a.targetHpAfter}</>
+                )}
+                {a.kind === 1 && <> {name(a.targetCardId)} → HP {a.targetHpAfter}</>}
+              </span>
+            </div>
+          ))
+        )}
       </div>
     </Gate>
   );
